@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="color-scheme" content="dark">
+  <title>Tesla Hub</title>
+  <style>
+    :root{
+      --bg:#090a0c;
+      --panel:#111317;
+      --panel-2:#171a1f;
+      --line:#262a31;
+      --text:#f7f8fa;
+      --muted:#9097a3;
+      --red:#e82127;
+      --red-2:#ff4148;
+      --radius:18px;
+      --tap:64px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+    body{overflow-x:hidden;overscroll-behavior:none}
+    button,input{font:inherit}
+    button{color:inherit}
+    a{color:inherit;text-decoration:none}
+
+    .app{min-height:100vh;display:grid;grid-template-rows:auto auto 1fr auto}
+
+    .topbar{
+      height:82px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--line);background:#0b0c0f;position:sticky;top:0;z-index:20
+    }
+    .brand{display:flex;align-items:center;gap:13px;min-width:205px}
+    .mark{width:44px;height:44px;border-radius:14px;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:24px;box-shadow:0 8px 24px rgba(232,33,39,.18)}
+    .brand h1{font-size:21px;line-height:1;margin:0 0 6px;font-weight:750;letter-spacing:.2px}
+    .brand small{display:block;color:var(--muted);font-size:12px}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .icon-btn,.primary-btn{
+      height:52px;border:1px solid var(--line);border-radius:15px;background:var(--panel);cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;font-weight:650
+    }
+    .icon-btn{width:52px;padding:0}
+    .icon-btn:active,.primary-btn:active,.tab:active,.card:active{transform:scale(.98)}
+    .primary-btn{background:var(--red);border-color:var(--red);min-width:128px}
+    .primary-btn:hover{background:var(--red-2)}
+    .top-icon{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+    .controls{padding:20px 28px 18px;background:var(--bg);position:sticky;top:82px;z-index:15;border-bottom:1px solid rgba(38,42,49,.65)}
+    .control-row{display:grid;grid-template-columns:minmax(260px,430px) 1fr;gap:18px;align-items:center}
+    .search{height:58px;border:1px solid var(--line);border-radius:17px;background:var(--panel);display:flex;align-items:center;padding:0 18px;gap:12px}
+    .search svg{width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:2}
+    .search input{width:100%;height:100%;border:0;outline:0;background:transparent;color:var(--text);font-size:17px;direction:rtl}
+    .search input::placeholder{color:#6f7681}
+    .tabs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{height:52px;min-width:max-content;padding:0 22px;border-radius:15px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:#c4c9d1;font-weight:650}
+    .tab.active{background:#f2f3f5;color:#0b0c0f;border-color:#f2f3f5}
+
+    main{padding:26px 28px 42px;max-width:1800px;width:100%;margin:0 auto}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px;gap:20px}
+    .section-head h2{font-size:25px;margin:0 0 6px;letter-spacing:.1px}
+    .section-head p{margin:0;color:var(--muted);font-size:14px}
+    .count{color:var(--muted);font-size:14px;white-space:nowrap}
+
+    .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+    .card{
+      min-height:154px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
+      padding:18px;cursor:pointer;text-align:right;display:flex;flex-direction:column;justify-content:space-between;
+      position:relative;overflow:hidden;transition:transform .12s ease,border-color .12s ease,background .12s ease
+    }
+    .card:hover{background:var(--panel-2);border-color:#383e48}
+    .card.hidden{display:none}
+    .card::after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;left:-48px;bottom:-62px;background:var(--glow,#242830);opacity:.42}
+    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1}
+    .app-icon{width:54px;height:54px;border-radius:16px;background:var(--icon,#242830);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800;letter-spacing:-.6px;flex:0 0 auto}
+    .fav{width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;border-radius:12px;cursor:pointer;color:#747b87}
+    .fav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
+    .fav.on{color:#ffd35a}
+    .fav.on svg{fill:currentColor}
+    .card h3{font-size:18px;margin:16px 0 5px;position:relative;z-index:1}
+    .card p{font-size:13px;line-height:1.4;color:var(--muted);margin:0;position:relative;z-index:1}
+    .open-arrow{position:absolute;left:16px;top:17px;width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.06);display:grid;place-items:center;opacity:0;transition:opacity .12s ease}
+    .card:hover .open-arrow{opacity:1}
+    .open-arrow svg{width:15px;height:15px;fill:none;stroke:#d8dce2;stroke-width:2}
+
+    .empty{display:none;padding:65px 20px;text-align:center;color:var(--muted)}
+    .empty.show{display:block}
+
+    footer{min-height:66px;border-top:1px solid var(--line);background:#0b0c0f;padding:0 28px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px}
+    .status{display:flex;align-items:center;gap:10px}
+    .dot{width:8px;height:8px;border-radius:50%;background:#45d483;box-shadow:0 0 0 5px rgba(69,212,131,.08)}
+    .clock{font-variant-numeric:tabular-nums;color:#d4d7dc;font-weight:650}
+
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:24px;z-index:100}
+    .modal.show{display:flex}
+    .dialog{width:min(620px,100%);background:#131519;border:1px solid #2d3138;border-radius:24px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+    .dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .dialog h3{font-size:23px;margin:0}
+    .close{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:#1b1e23;cursor:pointer;font-size:24px}
+    .url-field{height:64px;border:1px solid var(--line);border-radius:16px;background:#0d0f12;display:flex;align-items:center;padding:0 18px}
+    .url-field input{width:100%;height:100%;background:transparent;border:0;outline:0;color:#fff;direction:ltr;text-align:left;font-size:17px}
+    .hint{font-size:13px;color:var(--muted);margin:12px 2px 20px;line-height:1.6}
+    .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .dialog-actions button{height:58px;border-radius:16px;border:1px solid var(--line);background:#1b1e23;cursor:pointer;font-weight:700}
+    .dialog-actions .go{background:var(--red);border-color:var(--red)}
+
+    @media (max-width:1380px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media (max-width:1040px){
+      .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .control-row{grid-template-columns:1fr}
+      .controls{position:relative;top:auto}
+    }
+    @media (max-width:760px){
+      .topbar{height:74px;padding:0 16px}.brand{min-width:0}.brand small{display:none}.mark{width:40px;height:40px}.primary-btn span{display:none}.primary-btn{min-width:52px;width:52px;padding:0}
+      .controls{padding:15px 16px}.search{height:54px}.tab{height:48px;padding:0 18px}
+      main{padding:20px 16px 32px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{min-height:148px;padding:16px}.app-icon{width:50px;height:50px}.card h3{font-size:16px}
+      footer{padding:0 16px}.desktop-note{display:none}
+    }
+    @media (max-width:470px){.grid{grid-template-columns:1fr}.card{min-height:132px}.section-head h2{font-size:22px}}
+    @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">T</div>
+      <div>
+        <h1>Tesla Hub</h1>
+        <small>مصمم لمتصفح تسلا</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" type="button" id="fullscreenBtn" aria-label="ملء الشاشة" title="ملء الشاشة">
+        <svg class="top-icon" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+      </button>
+      <button class="primary-btn" type="button" id="customBtn">
+        <svg class="top-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <span>فتح رابط</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="البحث والتصنيفات">
+    <div class="control-row">
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="searchInput" type="search" placeholder="ابحث عن تطبيق أو خدمة..." autocomplete="off" spellcheck="false">
+      </label>
+      <nav class="tabs" id="tabs" aria-label="التصنيفات">
+        <button class="tab active" data-filter="all">الكل</button>
+        <button class="tab" data-filter="fav">المفضلة</button>
+        <button class="tab" data-filter="video">فيديو</button>
+        <button class="tab" data-filter="tv">بث مباشر</button>
+        <button class="tab" data-filter="music">موسيقى</button>
+        <button class="tab" data-filter="games">ألعاب</button>
+        <button class="tab" data-filter="tools">أدوات</button>
+      </nav>
+    </div>
+  </section>
+
+  <main>
+    <div class="section-head">
+      <div>
+        <h2 id="sectionTitle">كل الخدمات</h2>
+        <p>اضغط على البطاقة لفتح الخدمة مباشرة</p>
+      </div>
+      <div class="count" id="resultCount">0 خدمة</div>
+    </div>
+
+    <section class="grid" id="appGrid">
+      <article class="card" data-id="youtube" data-cat="video tv" data-name="يوتيوب youtube فيديو بث مباشر" data-url="https://www.youtube.com/" style="--icon:#ff0033;--glow:#ff0033">
+        <div class="card-top"><div class="app-icon">▶</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>YouTube</h3><p>الفيديو والبث المباشر</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="netflix" data-cat="video" data-name="نتفلكس netflix أفلام مسلسلات" data-url="https://www.netflix.com/" style="--icon:#e50914;--glow:#e50914">
+        <div class="card-top"><div class="app-icon">N</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Netflix</h3><p>الأفلام والمسلسلات</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="shahid" data-cat="video tv" data-name="شاهد shahid mbc بث أفلام" data-url="https://shahid.mbc.net/" style="--icon:#15a889;--glow:#15a889">
+        <div class="card-top"><div class="app-icon">ش</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Shahid</h3><p>محتوى عربي وبث قنوات</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="tod" data-cat="video tv" data-name="تود tod رياضة بث مباشر" data-url="https://www.tod.tv/" style="--icon:#7047eb;--glow:#7047eb">
+        <div class="card-top"><div class="app-icon">T</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>TOD</h3><p>رياضة وترفيه مباشر</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="prime" data-cat="video" data-name="برايم فيديو prime video amazon أفلام" data-url="https://www.primevideo.com/" style="--icon:#1399de;--glow:#1399de">
+        <div class="card-top"><div class="app-icon">P</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Prime Video</h3><p>أفلام ومسلسلات أمازون</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="disney" data-cat="video" data-name="ديزني disney plus أفلام" data-url="https://www.disneyplus.com/" style="--icon:#113ccf;--glow:#113ccf">
+        <div class="card-top"><div class="app-icon">D+</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Disney+</h3><p>ديزني وبيكسار ومارفل</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="ajlive" data-cat="tv" data-name="الجزيرة مباشر aljazeera live news أخبار" data-url="https://www.youtube.com/@aljazeera/live" style="--icon:#b79545;--glow:#b79545">
+        <div class="card-top"><div class="app-icon">ج</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>الجزيرة مباشر</h3><p>أخبار عربية مباشرة</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="skynews" data-cat="tv" data-name="سكاي نيوز عربية sky news arabia مباشر أخبار" data-url="https://www.skynewsarabia.com/livestream" style="--icon:#d51f30;--glow:#d51f30">
+        <div class="card-top"><div class="app-icon">S</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Sky News Arabia</h3><p>بث الأخبار المباشر</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="spotify" data-cat="music" data-name="سبوتيفاي spotify موسيقى بودكاست" data-url="https://open.spotify.com/" style="--icon:#1db954;--glow:#1db954">
+        <div class="card-top"><div class="app-icon">●</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Spotify</h3><p>موسيقى وبودكاست</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="ytmusic" data-cat="music" data-name="يوتيوب ميوزك youtube music موسيقى" data-url="https://music.youtube.com/" style="--icon:#ff0033;--glow:#ff0033">
+        <div class="card-top"><div class="app-icon">♪</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>YouTube Music</h3><p>مكتبة يوتيوب الموسيقية</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="tunein" data-cat="music tv" data-name="تيون إن tunein راديو radio محطات" data-url="https://tunein.com/" style="--icon:#2a65f5;--glow:#2a65f5">
+        <div class="card-top"><div class="app-icon">R</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>TuneIn Radio</h3><p>محطات إذاعية عالمية</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="soundcloud" data-cat="music" data-name="ساوند كلاود soundcloud موسيقى" data-url="https://soundcloud.com/" style="--icon:#ff5500;--glow:#ff5500">
+        <div class="card-top"><div class="app-icon">S</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>SoundCloud</h3><p>موسيقى ومقاطع صوتية</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="chess" data-cat="games" data-name="شطرنج chess لعبة ألعاب" data-url="https://www.chess.com/play/online" style="--icon:#779556;--glow:#779556">
+        <div class="card-top"><div class="app-icon">♞</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Chess</h3><p>شطرنج أونلاين</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="2048" data-cat="games" data-name="2048 لعبة puzzle ألغاز" data-url="https://play2048.co/" style="--icon:#edc53f;--glow:#edc53f">
+        <div class="card-top"><div class="app-icon" style="font-size:17px">2048</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>2048</h3><p>لعبة ألغاز خفيفة</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="solitaire" data-cat="games" data-name="سوليتير solitaire cards ورق لعبة" data-url="https://www.solitr.com/" style="--icon:#34774a;--glow:#34774a">
+        <div class="card-top"><div class="app-icon">♠</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Solitaire</h3><p>لعبة ورق كلاسيكية</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="maps" data-cat="tools" data-name="خرائط جوجل google maps ملاحة" data-url="https://maps.google.com/" style="--icon:#4285f4;--glow:#4285f4">
+        <div class="card-top"><div class="app-icon">⌖</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Google Maps</h3><p>خرائط وبحث عن المواقع</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="abrp" data-cat="tools" data-name="abrp a better routeplanner شحن تسلا رحلات" data-url="https://abetterrouteplanner.com/" style="--icon:#1677e8;--glow:#1677e8">
+        <div class="card-top"><div class="app-icon" style="font-size:16px">ABRP</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>A Better Routeplanner</h3><p>تخطيط رحلات وشحن المركبة</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="windy" data-cat="tools" data-name="ويندي windy طقس رياح خريطة" data-url="https://www.windy.com/" style="--icon:#c8273a;--glow:#c8273a">
+        <div class="card-top"><div class="app-icon">W</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Windy</h3><p>الطقس والرياح والرادار</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+
+      <article class="card" data-id="fast" data-cat="tools" data-name="فحص سرعة النت fast speed test إنترنت" data-url="https://fast.com/" style="--icon:#e50914;--glow:#e50914">
+        <div class="card-top"><div class="app-icon">⚡</div><button class="fav" aria-label="إضافة للمفضلة"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.5 6.2-.9z"/></svg></button></div>
+        <div><h3>Fast.com</h3><p>اختبار سرعة الإنترنت</p></div><span class="open-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </article>
+    </section>
+    <div class="empty" id="emptyState">لا توجد خدمات مطابقة.</div>
+  </main>
+
+  <footer>
+    <div class="status"><span class="dot"></span><span>جاهز للاستخدام</span></div>
+    <div class="desktop-note">واجهة خفيفة بدون مكتبات أو ملفات خارجية</div>
+    <div class="clock" id="clock">--:--</div>
+  </footer>
+</div>
+
+<div class="modal" id="urlModal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog">
+    <div class="dialog-head"><h3 id="dialogTitle">فتح رابط مخصص</h3><button class="close" id="closeModal" aria-label="إغلاق">×</button></div>
+    <div class="url-field"><input id="urlInput" type="url" inputmode="url" placeholder="https://example.com"></div>
+    <p class="hint">ألصق رابط الموقع، ثم اضغط «فتح». سيُفتح في الصفحة نفسها لتقليل استهلاك الذاكرة داخل متصفح السيارة.</p>
+    <div class="dialog-actions"><button id="cancelModal">إلغاء</button><button class="go" id="goUrl">فتح</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var cards=[].slice.call(document.querySelectorAll('.card'));
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var search=document.getElementById('searchInput');
+  var title=document.getElementById('sectionTitle');
+  var count=document.getElementById('resultCount');
+  var empty=document.getElementById('emptyState');
+  var modal=document.getElementById('urlModal');
+  var urlInput=document.getElementById('urlInput');
+  var active='all';
+  var labels={all:'كل الخدمات',fav:'المفضلة',video:'الفيديو',tv:'البث المباشر',music:'الموسيقى والراديو',games:'الألعاب',tools:'الأدوات'};
+  var favs=[];
+  try{favs=JSON.parse(localStorage.getItem('teslaHubFavs')||'[]')}catch(e){favs=[]}
+
+  function save(){try{localStorage.setItem('teslaHubFavs',JSON.stringify(favs))}catch(e){}}
+  function normalize(s){return (s||'').toLowerCase().trim()}
+  function refresh(){
+    var q=normalize(search.value), visible=0;
+    cards.forEach(function(card){
+      var cat=card.getAttribute('data-cat')||'';
+      var inFav=favs.indexOf(card.getAttribute('data-id'))>-1;
+      var category=active==='all'||(active==='fav'?inFav:cat.split(' ').indexOf(active)>-1);
+      var match=!q||normalize(card.getAttribute('data-name')+' '+card.textContent).indexOf(q)>-1;
+      var show=category&&match;
+      card.classList.toggle('hidden',!show);
+      if(show)visible++;
+      var star=card.querySelector('.fav');
+      star.classList.toggle('on',inFav);
+      star.setAttribute('aria-label',inFav?'إزالة من المفضلة':'إضافة للمفضلة');
+    });
+    title.textContent=labels[active]||'الخدمات';
+    count.textContent=visible+(visible===1?' خدمة':' خدمة');
+    empty.classList.toggle('show',visible===0);
+  }
+
+  tabs.forEach(function(tab){tab.addEventListener('click',function(){
+    tabs.forEach(function(t){t.classList.remove('active')});
+    tab.classList.add('active');active=tab.getAttribute('data-filter');refresh();
+  })});
+  search.addEventListener('input',refresh);
+
+  cards.forEach(function(card){
+    card.addEventListener('click',function(e){
+      if(e.target.closest('.fav'))return;
+      var url=card.getAttribute('data-url');if(url)location.href=url;
+    });
+    card.querySelector('.fav').addEventListener('click',function(e){
+      e.stopPropagation();var id=card.getAttribute('data-id'),i=favs.indexOf(id);
+      if(i>-1)favs.splice(i,1);else favs.push(id);save();refresh();
+    });
+  });
+
+  function showModal(){modal.classList.add('show');setTimeout(function(){urlInput.focus()},60)}
+  function hideModal(){modal.classList.remove('show');urlInput.value=''}
+  document.getElementById('customBtn').addEventListener('click',showModal);
+  document.getElementById('closeModal').addEventListener('click',hideModal);
+  document.getElementById('cancelModal').addEventListener('click',hideModal);
+  modal.addEventListener('click',function(e){if(e.target===modal)hideModal()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hideModal()});
+  document.getElementById('goUrl').addEventListener('click',function(){
+    var v=urlInput.value.trim();if(!v)return urlInput.focus();
+    if(!/^https?:\/\//i.test(v))v='https://'+v;
+    try{new URL(v);location.href=v}catch(e){urlInput.focus()}
+  });
+  urlInput.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('goUrl').click()});
+
+  document.getElementById('fullscreenBtn').addEventListener('click',function(){
+    var d=document.documentElement;
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+    else if(d.requestFullscreen)d.requestFullscreen().catch(function(){});
+    else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen();
+  });
+
+  function tick(){
+    var now=new Date(),h=String(now.getHours()).padStart(2,'0'),m=String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('clock').textContent=h+':'+m;
+  }
+  tick();setInterval(tick,30000);refresh();
+})();
+</script>
+</body>
+</html>
